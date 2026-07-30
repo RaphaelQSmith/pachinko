@@ -1,38 +1,174 @@
-.App {
-  text-align: center;
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+body {
+  margin: 0;
   min-height: 100vh;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 28px;
+}
+
+.card {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+}
+
+.boss-hud {
+  width: min(100%, 660px);
+  padding: 24px;
+}
+
+.boss-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.boss-bar-track {
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+  background: #334155;
+  overflow: hidden;
+}
+
+.boss-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444, #f97316);
+  transition: width 0.25s ease;
+}
+
+.game-panel {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
+  align-items: flex-start;
+  gap: 24px;
+  width: min(100%, 1080px);
+}
+
+.canvas-card {
+  padding: 18px;
+}
+
+.game-canvas {
+  width: 600px;
+  height: 650px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  background: #0b1221;
+}
+
+.control-panel {
+  width: min(320px, 100%);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.control-panel h2 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.gold {
+  margin-bottom: 20px;
+  color: #facc15;
+  font-weight: 700;
+}
+
+.shop-buttons {
+  display: grid;
+  gap: 12px;
+}
+
+.ball-control {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+
+.ball-control p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.button {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-weight: 700;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.button-primary {
+  background: #16a34a;
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+.button-secondary {
+  background: #2563eb;
+  color: white;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+.button-warning {
+  background: #d97706;
+  color: white;
+}
+
+button:disabled,
+.button-disabled {
+  background: #334155;
+  color: #94a3b8;
+}
+
+@media (max-width: 980px) {
+  .game-panel {
+    flex-direction: column;
+    align-items: center;
   }
-  to {
-    transform: rotate(360deg);
+
+  .canvas-card,
+  .control-panel {
+    width: 100%;
+  }
+
+  .game-canvas {
+    width: 100%;
+    max-width: 600px;
+    height: 650px;
   }
 }
