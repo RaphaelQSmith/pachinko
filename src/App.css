@@ -64,6 +64,83 @@ button:disabled {
   transition: width 0.25s ease;
 }
 
+.game-status {
+  width: min(100%, 660px);
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid;
+  border-radius: 14px;
+}
+
+.game-status.won {
+  color: #fef08a;
+  background: rgba(161, 98, 7, 0.35);
+  border-color: #eab308;
+}
+
+.game-status.lost {
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.35);
+  border-color: #ef4444;
+}
+
+.victory-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(2, 6, 23, 0.72);
+}
+
+.victory-card {
+  width: min(100%, 440px);
+  padding: 40px 32px;
+  text-align: center;
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 24px 100px rgba(234, 179, 8, 0.22);
+}
+
+.victory-kicker {
+  color: #facc15;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.victory-card h1 {
+  margin: 12px 0 8px;
+  color: #fef08a;
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  line-height: 1;
+}
+
+.victory-card p {
+  margin: 8px 0;
+  color: #cbd5e1;
+}
+
+.victory-total {
+  color: #facc15 !important;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.cashout-confirmation {
+  color: #86efac !important;
+  font-weight: 700;
+}
+
+.victory-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
 .game-panel {
   display: flex;
   flex-wrap: wrap;
@@ -79,7 +156,7 @@ button:disabled {
 
 .game-canvas {
   width: 600px;
-  height: 650px;
+  height: 900px;
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid rgba(148, 163, 184, 0.15);
@@ -169,6 +246,6 @@ button:disabled,
   .game-canvas {
     width: 100%;
     max-width: 600px;
-    height: 650px;
+    height: 900px;
   }
 }

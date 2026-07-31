@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 const createInitialPegs = () => {
-  const pegRows = 7;
+  const pegRows = 11;
   const pegCols = 8;
   const pegSpacingX = 68;
   const pegSpacingY = 65;
   const startX = 60;
-  const startY = 140;
+  const startY = 120;
   const pegs = [];
 
   for (let row = 0; row < pegRows; row += 1) {
@@ -17,7 +17,7 @@ const createInitialPegs = () => {
       const x = startX + xOffset + col * pegSpacingX;
       if (x < 30 || x > 570) continue;
 
-      const isMultiplier = (row === 2 || row === 5) && col % 3 === 0;
+      const isMultiplier = (row === 2 || row === 5 || row === 8) && col % 3 === 0;
       pegs.push({
         id: `peg-${row}-${col}`,
         x,
@@ -37,13 +37,14 @@ export function useGameState() {
   const [gold, setGold] = useState(50);
   const [ballsLeft, setBallsLeft] = useState(5);
   const [pegs, setPegs] = useState(() => createInitialPegs());
+  const victoryPaidRef = useRef(false);
 
   const applyDamage = (amount) => {
     setBossHp((prev) => Math.max(0, prev - amount));
   };
 
   const buyPeg = (type, cost) => {
-    if (gold < cost) return false;
+    if (type !== 'multiplier' || gold < cost) return false;
 
     setGold((prev) => prev - cost);
 
@@ -77,15 +78,6 @@ export function useGameState() {
       return true;
     }
 
-    const newPeg = {
-      id: Math.random().toString(),
-      x: 100 + Math.random() * 400,
-      y: 150 + Math.random() * 300,
-      type,
-      damageValue: 10,
-    };
-
-    setPegs((prev) => [...prev, newPeg]);
     return true;
   };
 
@@ -93,5 +85,42 @@ export function useGameState() {
     setBallsLeft((prev) => Math.max(0, prev - 1));
   };
 
-  return { bossHp, maxBossHp, gold, ballsLeft, pegs, applyDamage, buyPeg, consumeBall };
+  const rewardMultiplierPeg = () => {
+    setGold((prev) => prev + 5);
+  };
+
+  const doubleVictoryGold = () => {
+    if (victoryPaidRef.current) return;
+    victoryPaidRef.current = true;
+    setGold((prev) => prev * 2);
+  };
+
+  const startNewGame = () => {
+    victoryPaidRef.current = false;
+    setBossHp(1000);
+    setGold(50);
+    setBallsLeft(5);
+    setPegs(createInitialPegs());
+  };
+
+  const cashOut = () => {
+    const amount = gold;
+    setGold(0);
+    return amount;
+  };
+
+  return {
+    bossHp,
+    maxBossHp,
+    gold,
+    ballsLeft,
+    pegs,
+    applyDamage,
+    rewardMultiplierPeg,
+    doubleVictoryGold,
+    startNewGame,
+    cashOut,
+    buyPeg,
+    consumeBall,
+  };
 }

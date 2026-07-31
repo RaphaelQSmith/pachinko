@@ -1,15 +1,24 @@
 import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import Matter from 'matter-js';
 
-export const GameCanvas = forwardRef(({ pegs, onHitPeg }, ref) => {
+export const GameCanvas = forwardRef(({ pegs, onHitPeg, onBallBottom }, ref) => {
   const sceneRef = useRef(null);
   const engineRef = useRef(null);
   const pegBodiesRef = useRef([]);
+  const onHitPegRef = useRef(onHitPeg);
+  const onBallBottomRef = useRef(onBallBottom);
+
+  useEffect(() => {
+    onHitPegRef.current = onHitPeg;
+  }, [onHitPeg]);
+
+  useEffect(() => {
+    onBallBottomRef.current = onBallBottom;
+  }, [onBallBottom]);
 
   useImperativeHandle(ref, () => ({
     dropBall: () => {
       const engine = engineRef.current;
-      console.log('GameCanvas.dropBall called', { engine });
       if (!engine) return;
 
       const ball = Matter.Bodies.circle(300 + (Math.random() * 40 - 20), 30, 10, {
@@ -38,7 +47,7 @@ export const GameCanvas = forwardRef(({ pegs, onHitPeg }, ref) => {
       engine,
       options: {
         width: 600,
-        height: 650,
+        height: 900,
         wireframes: false,
         background: '#0f172a'
       }
@@ -49,12 +58,61 @@ export const GameCanvas = forwardRef(({ pegs, onHitPeg }, ref) => {
     Runner.run(runner, engine);
 
     const staticOpts = { isStatic: true, restitution: 0.8 };
+    const portalWidth = 150;
+    const portalCenterX = 300;
+    const portalTop = 875;
     const walls = [
-      Bodies.rectangle(300, 660, 600, 20, staticOpts),
-      Bodies.rectangle(-10, 325, 20, 650, staticOpts),
-      Bodies.rectangle(610, 325, 20, 650, staticOpts),
+      Bodies.rectangle(120, 910, 240, 20, staticOpts),
+      Bodies.rectangle(480, 910, 240, 20, staticOpts),
+      Bodies.rectangle(-10, 450, 20, 900, staticOpts),
+      Bodies.rectangle(610, 450, 20, 900, staticOpts),
+      Bodies.rectangle(235, 887, 10, 46, {
+        ...staticOpts,
+        render: { fillStyle: '#f59e0b' }
+      }),
+      Bodies.rectangle(365, 887, 10, 46, {
+        ...staticOpts,
+        render: { fillStyle: '#f59e0b' }
+      }),
     ];
     Composite.add(engine.world, walls);
+
+    const portal = Bodies.rectangle(portalCenterX, 900, portalWidth, 20, {
+      isStatic: true,
+      isSensor: true,
+      label: 'portal',
+      render: { fillStyle: '#a855f7', strokeStyle: '#e879f9', lineWidth: 3 }
+    });
+    Composite.add(engine.world, portal);
+
+    const teleportHandler = () => {
+      engine.world.bodies.forEach((body) => {
+        if (body.label !== 'ball') return;
+
+        const enteredPortal =
+          body.position.y >= portalTop &&
+          body.position.x > portalCenterX - portalWidth / 2 + 10 &&
+          body.position.x < portalCenterX + portalWidth / 2 - 10;
+
+        if (enteredPortal) {
+          Matter.Body.setPosition(body, {
+            x: portalCenterX + (Math.random() * 40 - 20),
+            y: 30,
+          });
+          Matter.Body.setVelocity(body, { x: 0, y: 0 });
+          Matter.Body.setAngularVelocity(body, 0);
+          return;
+        }
+
+        if (body.position.y >= 890 && !body.plugin.bottomReached) {
+          body.plugin.bottomReached = true;
+          onBallBottomRef.current?.();
+          Composite.remove(engine.world, body, true);
+        }
+      });
+    };
+
+    Events.on(engine, 'beforeUpdate', teleportHandler);
 
     const collisionHandler = (event) => {
       event.pairs.forEach((pair) => {
@@ -63,8 +121,8 @@ export const GameCanvas = forwardRef(({ pegs, onHitPeg }, ref) => {
         const pegLabel = labels.find((l) => l && l.startsWith('peg_'));
 
         if (pegLabel) {
-          const [, , damageStr] = pegLabel.split('_');
-          onHitPeg(parseInt(damageStr, 10));
+          const [, type, damageStr] = pegLabel.split('_');
+          onHitPegRef.current(parseInt(damageStr, 10), type);
         }
       });
     };
@@ -73,6 +131,7 @@ export const GameCanvas = forwardRef(({ pegs, onHitPeg }, ref) => {
 
     return () => {
       Events.off(engine, 'collisionStart', collisionHandler);
+      Events.off(engine, 'beforeUpdate', teleportHandler);
       Render.stop(render);
       Runner.stop(runner);
       Composite.clear(engine.world, false);
