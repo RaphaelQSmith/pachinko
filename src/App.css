@@ -87,7 +87,7 @@ button:disabled {
   border-color: #ef4444;
 }
 
-.victory-overlay {
+.end-overlay {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -95,39 +95,77 @@ button:disabled {
   place-items: center;
   padding: 24px;
   background: rgba(2, 6, 23, 0.72);
+  animation: fadeInOverlay 0.35s ease;
 }
 
-.victory-card {
+.end-card {
   width: min(100%, 440px);
   padding: 40px 32px;
   text-align: center;
+  border-color: rgba(148, 163, 184, 0.25);
+  box-shadow: 0 24px 100px rgba(15, 23, 42, 0.35);
+  transform: scale(0.9);
+  opacity: 0;
+  animation: popInCard 0.4s ease forwards;
+}
+
+.end-card.won {
   border-color: rgba(250, 204, 21, 0.55);
   box-shadow: 0 24px 100px rgba(234, 179, 8, 0.22);
 }
 
-.victory-kicker {
+.end-card.lost {
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 24px 80px rgba(220, 38, 38, 0.22);
+}
+
+.end-kicker {
   color: #facc15;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.16em;
 }
 
-.victory-card h1 {
+.end-card h1 {
   margin: 12px 0 8px;
   color: #fef08a;
   font-size: clamp(2.5rem, 9vw, 4.5rem);
   line-height: 1;
 }
 
-.victory-card p {
+.end-card.lost h1 {
+  color: #fecaca;
+}
+
+.end-card p {
   margin: 8px 0;
   color: #cbd5e1;
 }
 
-.victory-total {
+.end-total {
   color: #facc15 !important;
   font-size: 2rem;
   font-weight: 800;
+}
+
+@keyframes popInCard {
+  from {
+    transform: translateY(30px) scale(0.88);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInOverlay {
+  from {
+    background: rgba(2, 6, 23, 0);
+  }
+  to {
+    background: rgba(2, 6, 23, 0.72);
+  }
 }
 
 .cashout-confirmation {

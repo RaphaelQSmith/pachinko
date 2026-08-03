@@ -7,6 +7,8 @@ const createInitialPegs = () => {
   const pegSpacingY = 65;
   const startX = 60;
   const startY = 120;
+  const pegWidth = 24;
+  const sidePadding = pegWidth * 1.5;
   const pegs = [];
 
   for (let row = 0; row < pegRows; row += 1) {
@@ -15,7 +17,7 @@ const createInitialPegs = () => {
 
     for (let col = 0; col < pegCols; col += 1) {
       const x = startX + xOffset + col * pegSpacingX;
-      if (x < 30 || x > 570) continue;
+      if (x < sidePadding || x > 600 - sidePadding) continue;
 
       const isMultiplier = (row === 2 || row === 5 || row === 8) && col % 3 === 0;
       pegs.push({
@@ -32,8 +34,9 @@ const createInitialPegs = () => {
 };
 
 export function useGameState() {
-  const [bossHp, setBossHp] = useState(1000);
-  const [maxBossHp] = useState(1000);
+  const initialBossHp = 1150;
+  const [bossHp, setBossHp] = useState(initialBossHp);
+  const [maxBossHp] = useState(initialBossHp);
   const [gold, setGold] = useState(50);
   const [ballsLeft, setBallsLeft] = useState(5);
   const [pegs, setPegs] = useState(() => createInitialPegs());
@@ -62,11 +65,16 @@ export function useGameState() {
           ];
         }
 
-        const indexToReplace = prev.findIndex((peg) => peg.type === 'standard');
-        const replaceIndex = indexToReplace >= 0 ? indexToReplace : 0;
+        const standardIndexes = prev
+          .map((peg, idx) => (peg.type === 'standard' ? idx : -1))
+          .filter((idx) => idx >= 0);
+
+        const indexToReplace = standardIndexes.length > 0
+          ? standardIndexes[Math.floor(Math.random() * standardIndexes.length)]
+          : Math.floor(Math.random() * prev.length);
 
         return prev.map((peg, index) => {
-          if (index !== replaceIndex) return peg;
+          if (index !== indexToReplace) return peg;
           return {
             ...peg,
             type: 'multiplier',
@@ -97,7 +105,7 @@ export function useGameState() {
 
   const startNewGame = () => {
     victoryPaidRef.current = false;
-    setBossHp(1000);
+    setBossHp(initialBossHp);
     setGold(50);
     setBallsLeft(5);
     setPegs(createInitialPegs());
