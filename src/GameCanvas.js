@@ -22,8 +22,11 @@ export const GameCanvas = forwardRef(({ pegs, onHitPeg, onBallBottom }, ref) => 
       if (!engine) return;
 
       const ball = Matter.Bodies.circle(300 + (Math.random() * 40 - 20), 30, 10, {
-        restitution: 0.8,
-        friction: 0.005,
+        restitution: 0.9,
+        friction: 0,
+        frictionStatic: 0,
+        frictionAir: 0.002,
+        density: 0.002,
         label: 'ball',
         render: { fillStyle: '#ef4444' }
       });
@@ -119,10 +122,21 @@ export const GameCanvas = forwardRef(({ pegs, onHitPeg, onBallBottom }, ref) => 
         const { bodyA, bodyB } = pair;
         const labels = [bodyA.label, bodyB.label];
         const pegLabel = labels.find((l) => l && l.startsWith('peg_'));
+        const ballBody = [bodyA, bodyB].find((body) => body.label === 'ball');
 
         if (pegLabel) {
           const [, type, damageStr] = pegLabel.split('_');
           onHitPegRef.current(parseInt(damageStr, 10), type);
+        }
+
+        if (pegLabel && ballBody) {
+          const ballVelocity = ballBody.velocity;
+          if (Math.abs(ballVelocity.y) < 0.5 && Math.abs(ballVelocity.x) < 0.5) {
+            Matter.Body.applyForce(ballBody, ballBody.position, {
+              x: (Math.random() * 0.02) - 0.01,
+              y: -0.02
+            });
+          }
         }
       });
     };
@@ -159,12 +173,13 @@ export const GameCanvas = forwardRef(({ pegs, onHitPeg, onBallBottom }, ref) => 
     pegBodiesRef.current = [];
 
     const newPegBodies = pegs.map((peg) => {
-      const color = peg.type === 'multiplier' ? '#eab308' : '#3b82f6';
+      const color = peg.type === 'multiplier' ? '#d1d5db' : '#4b5563';
       const body = Bodies.circle(peg.x, peg.y, 12, {
         isStatic: true,
-        restitution: 0.9,
+        restitution: 0.8,
+        friction: 0.1,
         label: `peg_${peg.type}_${peg.damageValue}`,
-        render: { fillStyle: color }
+        render: { fillStyle: color, strokeStyle: '#1f2937', lineWidth: 2 }
       });
       Composite.add(engine.world, body);
       return body;
